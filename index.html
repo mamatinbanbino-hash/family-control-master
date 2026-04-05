@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FamilyControl - Master Dashboard</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f172a; color: white; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { background: #1e293b; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); text-align: center; width: 90%; max-width: 400px; }
+        h1 { color: #38bdf8; margin-bottom: 10px; font-size: 1.5rem; }
+        .status-box { margin: 25px 0; padding: 15px; border-radius: 10px; background: #334155; border: 1px solid #475569; }
+        #statusText { font-weight: bold; font-size: 1.2rem; }
+        .btn { width: 100%; padding: 15px; margin: 10px 0; border: none; border-radius: 12px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: transform 0.2s, opacity 0.2s; }
+        .btn:active { transform: scale(0.98); }
+        .btn-lock { background: #ef4444; color: white; }
+        .btn-unlock { background: #22c55e; color: white; }
+        .footer { margin-top: 20px; font-size: 0.8rem; color: #94a3b8; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>FamilyControl</h1>
+    <p>Contrôle de l'appareil cible</p>
+    
+    <div class="status-box">
+        État actuel : <span id="statusText">Connexion...</span>
+    </div>
+
+    <button class="btn btn-lock" onclick="updateStatus(true)">🔒 BLOQUER L'APPAREIL</button>
+    <button class="btn btn-unlock" onclick="updateStatus(false)">🔓 DÉVERROUILLER</button>
+
+    <div class="footer">Système opérationnel - Liaison Firebase active</div>
+</div>
+
+<script>
+    // Ta configuration Firebase
+    const firebaseConfig = {
+        apiKey: "AIzaSyAN_TVEklXiz6p0byEn27XTNEa4AyIwd4Q",
+        authDomain: "familycontrol-cf50c.firebaseapp.com",
+        databaseURL: "https://familycontrol-cf50c-default-rtdb.firebaseio.com", // Vérifie bien cette URL dans ta console Firebase
+        projectId: "familycontrol-cf50c",
+        storageBucket: "familycontrol-cf50c.firebasestorage.app",
+        messagingSenderId: "922418647060",
+        appId: "1:922418647060:web:367fdbb4c2d08ec5949701"
+    };
+
+    // Initialisation
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+    const statusRef = database.ref('control/isLocked');
+
+    // Écoute en temps réel de l'état
+    statusRef.on('value', (snapshot) => {
+        const isLocked = snapshot.val();
+        const text = document.getElementById('statusText');
+        if (isLocked === true) {
+            text.innerText = "VERROUILLÉ";
+            text.style.color = "#ef4444";
+        } else {
+            text.innerText = "ACCÈS LIBRE";
+            text.style.color = "#22c55e";
+        }
+    });
+
+    // Fonction pour envoyer l'ordre
+    function updateStatus(bool) {
+        statusRef.set(bool).catch(err => alert("Erreur Firebase : " + err.message));
+    }
+</script>
+
+</body>
+</html>
